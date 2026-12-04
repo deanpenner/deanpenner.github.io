@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dean Penner</title>
+<meta name="description" content="Dean Penner's projects: games, simulators and small tools you can try in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #2d6a4f;
+    --gold: #c99532;
+    --orange: #e2541c;
+    --ink: #15171c;
+    --muted: #5b5f68;
+    --hairline: #e0e0e1;
+    --sans: "Geist", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #fff;
+    border-top: 4px solid var(--forest);
+  }
+  a { color: var(--forest); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header: shares the page plane, no line beneath */
+  header .wrap {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 24px; padding-top: 28px; padding-bottom: 28px;
+  }
+  .logo {
+    font-weight: 200; font-size: 22px; letter-spacing: -0.01em;
+    text-decoration: none; color: var(--ink);
+  }
+  .logo .slash { color: var(--gold); }
+  .logo .name { color: var(--muted); }
+  nav { display: flex; gap: 24px; }
+  nav a {
+    font-weight: 400; font-size: 15px; color: var(--muted);
+    text-decoration: none; padding: 10px 0;
+  }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero: the one soft wash, front page only */
+  .hero {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--forest) 16%, #fff) 0%, #fff 100%);
+    padding: 96px 0 104px;
+    margin-top: -1px;
+  }
+  .hero h1 {
+    font-weight: 200; font-size: clamp(44px, 8vw, 72px);
+    letter-spacing: -0.035em; line-height: 1.02;
+    margin: 0 0 24px; max-width: 14ch;
+  }
+  .hero p { font-size: 20px; color: var(--muted); max-width: 36em; margin: 0; }
+
+  /* Projects: datasheet table */
+  section { padding: 48px 0 72px; }
+  h2 { font-weight: 200; font-size: 36px; letter-spacing: -0.02em; margin: 0 0 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-family: var(--mono); font-weight: 400; font-size: 13px; color: var(--muted);
+    text-align: left; padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink);
+  }
+  td {
+    padding: 18px 16px 18px 0; border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+  td:first-child { padding-left: 12px; border-left: 4px solid transparent; }
+  th:first-child { padding-left: 16px; }
+  tr.new td:first-child { border-left-color: var(--orange); }
+  td.name { font-weight: 400; white-space: nowrap; }
+  td.name a { color: var(--ink); text-decoration-color: var(--forest); text-underline-offset: 3px; }
+  td.name span { color: var(--muted); }
+  td.about { color: var(--muted); }
+  td.status { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--muted); }
+  td.status.live { color: var(--forest); }
+
+  footer .wrap {
+    padding-top: 24px; padding-bottom: 48px;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .hero { padding: 64px 0 72px; }
+    th.about, td.about { display: none; }
+    td.name { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="/">dp<span class="slash">/</span><span class="name">home</span></a>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="https://github.com/deanpenner">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Things I build to understand how things work</h1>
+    <p>I'm Dean Penner. These are my side projects: orbit puzzles, space simulators and small tools, most of them playable right here in your browser.</p>
+  </div>
+</div>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <table>
+      <thead>
+        <tr><th>Project</th><th class="about">What it is</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name"><a href="/orbital-breeze/">Orbital Breeze</a></td>
+          <td class="about">A puzzle game about orbit mechanics. Launch, circle the Earth and reach the Moon.</td>
+          <td class="status live">Playable</td>
+        </tr>
+        <tr class="new">
+          <td class="name"><a href="/Bobiverse-Tracker/">Bob Map</a></td>
+          <td class="about">A spoiler-safe 3D star map and family tree for the Bobiverse books.</td>
+          <td class="status live">Playable</td>
+        </tr>
+        <tr>
+          <td class="name"><span>Rocket Atlas</span></td>
+          <td class="about">Rockets compared side by side, coloured by propellant.</td>
+          <td class="status">Coming soon</td>
+        </tr>
+        <tr>
+          <td class="name"><span>Telescope Atlas</span></td>
+          <td class="about">A guide to the great telescopes, on the ground and in space.</td>
+          <td class="status">Coming soon</td>
+        </tr>
+        <tr>
+          <td class="name"><span>DART Impact Simulator</span></td>
+          <td class="about">A 3D model of NASA's DART spacecraft striking the asteroid Dimorphos.</td>
+          <td class="status">Coming soon</td>
+        </tr>
+        <tr>
+          <td class="name"><span>Movie Taste Dashboard</span></td>
+          <td class="about">What my movie ratings say about my taste.</td>
+          <td class="status">Coming soon</td>
+        </tr>
+        <tr>
+          <td class="name"><span>Solar System Today</span></td>
+          <td class="about">Where the planets are right now. An Android app, with a web version on the way.</td>
+          <td class="status">Coming soon</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Dean Penner</span>
+    <span>v0.1, updated 4 Dec 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>
