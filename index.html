@@ -101,6 +101,7 @@ section{position:relative;padding-inline:clamp(20px,5vw,72px)}
 [data-id=pages] svg{background:#17402f}
 [data-id=rocket] .pic{padding-inline:5%}
 .woods{width:100%;height:clamp(120px,14vw,230px)}
+#hole{background:#070b1a}
 #bobmap{background:linear-gradient(#070b1a,#0a1128)}
 #dart{background:linear-gradient(#0a1128,#0e1a3b)}
 #tele{background:linear-gradient(#0e1a3b,#132550)}
@@ -130,21 +131,22 @@ footer{background:#0e2c20;padding:20px clamp(20px,5vw,72px) 36px;font-size:16px;
 <button type="button" id="view" aria-label="Switch to list view"><svg class="to-list" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 4H16M6.5 9H16M6.5 14H16M2 4h.01M2 9h.01M2 14h.01"/></svg><svg class="to-scenes" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 15L7 6.5l3.6 5.4L12.5 9l4 6z"/><circle cx="13.5" cy="4" r="1.6"/></svg><span>List view</span></button></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main></main>
-<noscript><div style="padding:120px 24px 40px"><h1>Dean Penner</h1><p><a href="/Film-Tracker/">Movie Dashboard</a></p><p><a href="/Rocket-Atlas/">Rocket Atlas</a></p><p><a href="/Bobiverse-Tracker/">Bob Map</a></p><p><a href="/DART-Impact-Simulator/web/">DART Impact Simulator</a></p><p><a href="/orbital-breeze/">Orbital Breeze</a></p><p><a href="/PennerPages/results.html">Penner Pages</a></p><p><a href="/Telescope-Atlas/">Telescope Atlas</a></p></div></noscript>
+<noscript><div style="padding:120px 24px 40px"><h1>Dean Penner</h1><p><a href="/Film-Tracker/">Movie Dashboard</a></p><p><a href="/Rocket-Atlas/">Rocket Atlas</a></p><p><a href="/Bobiverse-Tracker/">Bob Map</a></p><p><a href="/DART-Impact-Simulator/web/">DART Impact Simulator</a></p><p><a href="/orbital-breeze/">Orbital Breeze</a></p><p><a href="/PennerPages/results.html">Penner Pages</a></p><p><a href="/Telescope-Atlas/">Telescope Atlas</a></p><p><a href="/Black-Hole-Visualizer/">Black Hole Visualizer</a></p></div></noscript>
 <footer>Dean Penner. Code is on <a href="https://github.com/deanpenner" target="_blank" rel="noopener">GitHub</a>.</footer>
 <script src="home/kit.js"></script>
 <script src="home/projects.js"></script>
 <script src="home/scenes.js"></script>
 <script src="home/fleets.js"></script>
+<script src="home/hole.js"></script>
 <script src="home/stars.js"></script>
 <script src="home/list.js"></script>
 <script>
 {
-// Rough real distances, in kilometres: Epsilon Eridani, Dimorphos at impact, Webb, the Moon, low orbit, then the ground.
-const LY = 9.461e12, legs = [['bobmap', 10.5 * LY], ['dart', 1.1e7], ['tele', 1.5e6], ['orbit', 384000], ['rocket', 200], ['film', 2], ['pages', 0]];
+// Rough real distances, in kilometres: Sagittarius A* at the centre of the galaxy, Epsilon Eridani, Dimorphos at impact, Webb, the Moon, low orbit, then the ground.
+const LY = 9.461e12, legs = [['hole', 26700 * LY], ['bobmap', 10.5 * LY], ['dart', 1.1e7], ['tele', 1.5e6], ['orbit', 384000], ['rocket', 200], ['film', 2], ['pages', 0]];
 document.querySelector('main').innerHTML =
   `<section id="start">${artHome.galaxy.replace(/<g fill="#fff">.*?<\/g>/, '')}<h1 data-quiet>Dean Penner</h1><p data-quiet>A small repository of projects grown from my curiosity. Most of them playable right here in your browser.</p></section>` +
-  legs.map(([id], i) => { const p = by(id), land = i > 4;
+  legs.map(([id], i) => { const p = by(id), land = i > 5;
     return `<section id="${id}" class="leg${land ? ' land' : ''}"><div class="art" data-quiet>${artHome[id]}</div><div class="txt" data-quiet><h2>${p.name}</h2><div><p>${p.what}${p.live ? '' : ' In development.'}</p>${go(p)}</div></div></section>`; }).join('');
 // Links to the old homepage used #bob for Bob Map. The page is drawn by script, so jump once it exists.
 const hash = location.hash.slice(1), spot = hash && document.getElementById(hash === 'bob' ? 'bobmap' : hash);
@@ -163,7 +165,7 @@ function read() {
   out.textContent = say(d); out.nextElementSibling.hidden = d < .05;
 }
 // How full the sky is at each stop, from the galaxy down to the cabin.
-const full = [1, .8, .58, .42, .27, .05, 0, 0], joined = [1, .5, .26, .16, .07, 0, 0, 0];
+const full = [1, .9, .8, .58, .42, .27, .05, 0, 0], joined = [1, .6, .5, .26, .16, .07, 0, 0, 0];
 const at = l => { const i = Math.floor(trip), j = Math.min(i + 1, l.length - 1); return l[i] + (l[j] - l[i]) * (trip - i); };
 document.querySelector('main').addEventListener('click', e => {
   const b = e.target.closest('.plus'); if (!b) return;
@@ -176,7 +178,7 @@ document.querySelector('main').addEventListener('click', e => {
 document.querySelector('main').addEventListener('transitionend', read);
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
 inList = listView({ current: () => legs[Math.round(trip) - 1]?.[0], changed: () => read() });
-softStars(document.getElementById('sky'), () => inList() ? { stars: .8, lines: .5 } : { stars: at(full), lines: at(joined) });
+softStars(document.getElementById('sky'), () => inList() ? { stars: .8, lines: .5 } : { stars: at(full), lines: at(joined) }, document.querySelector('.galaxy'));
 }
 </script>
 </body>
