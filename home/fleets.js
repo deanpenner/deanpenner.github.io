@@ -1,0 +1,41 @@
+// The rocket line-up and the telescope group. These add to the scenes in scenes.js.
+{
+const lin = (id, a, b, v = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 0}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+// Six rockets from the atlas, drawn at one scale: 4.7 units to a metre. Each is drawn from its base (0, 0) upward.
+const M = 4.7;
+const tube = (x, w, y0, y1, fill) => `<rect x="${f1(x - w / 2)}" y="${f1(-y1)}" width="${f1(w)}" height="${f1(y1 - y0)}" fill="${fill}"/>`;
+const nose = (x, w, y, h, fill) => `<path d="M${f1(x - w / 2)} ${f1(-y)}Q${f1(x - w / 2)} ${f1(-y - h * .65)} ${x} ${f1(-y - h)}Q${f1(x + w / 2)} ${f1(-y - h * .65)} ${f1(x + w / 2)} ${f1(-y)}Z" fill="${fill}"/>`;
+const taper = (x, a, b, y0, y1, fill) => `<path d="M${f1(x - a / 2)} ${f1(-y0)}L${f1(x - b / 2)} ${f1(-y1)}H${f1(x + b / 2)}L${f1(x + a / 2)} ${f1(-y0)}Z" fill="${fill}"/>`;
+const flame = (x, w, h) => `<path d="M${f1(x - w / 2)} 0Q${f1(x - w * .7)} ${f1(h * .45)} ${x} ${h}Q${f1(x + w * .7)} ${f1(h * .45)} ${f1(x + w / 2)} 0Z" fill="url(#fire14)"/>`;
+const white = 'url(#rw)', dark = 'url(#rd)', tank = 'url(#ro)', steel = 'url(#rs)';
+const craftList = {
+  electron: () => flame(0, 6, 34) + tube(0, 6.4, 0, 70, dark) + nose(0, 6.4, 70, 15, dark) + tube(0, 6.4, 47, 50, white),
+  falcon9: () => flame(0, 15, 84) + tube(0, 17, 0, 212, white) + tube(0, 17, 196, 212, dark) + tube(0, 17, 212, 262, white) + taper(0, 17, 25, 262, 270, white) + tube(0, 25, 270, 300, white) + nose(0, 25, 300, 30, white) + taper(0, 28, 17, 0, 34, dark),
+  heavy: () => [-18, 18].map(x => flame(x, 15, 76) + tube(x, 17, 0, 200, white) + nose(x, 17, 200, 30, white) + tube(x, 17, 184, 200, dark) + tube(x, 17, 0, 14, dark)).join('') + flame(0, 15, 92) + tube(0, 17, 0, 262, white) + tube(0, 17, 200, 214, dark) + tube(0, 17, 0, 14, dark) + taper(0, 17, 25, 262, 270, white) + tube(0, 25, 270, 300, white) + nose(0, 25, 300, 30, white),
+  sls: () => [-28, 28].map(x => flame(x, 17, 128) + tube(x, 17, 0, 232, white) + nose(x, 17, 232, 24, white) + tube(x, 17, 150, 156, dark) + taper(x, 23, 17, 0, 20, white)).join('') + flame(0, 30, 86) + tube(0, 39, 6, 304, tank) + taper(0, 39, 24, 304, 336, white) + tube(0, 24, 336, 372, white) + taper(0, 24, 12, 372, 398, white) + tube(0, 5, 398, 440, white) + nose(0, 5, 440, 20, white),
+  saturn: () => flame(0, 46, 150) + `<path d="M-24-0l-16 6v-34l16-24zM24 0l16 6v-34L24-52z" fill="#8995ad"/>` + tube(0, 48, 0, 198, white) + `<path d="M-24-0h12v-60h-12zM0 0h12v-60H0zM-12-60H0v-52h-12zM12-60h12v-52H12zM-24-176h48v-22h-48z" fill="#222c44"/>` + tube(0, 48, 198, 318, white) + `<path d="M-24-222h48v-9h-48z" fill="#222c44"/>` + taper(0, 48, 31, 318, 336, white) + tube(0, 31, 336, 412, white) + `<path d="M-15.5-356h15.5v-30h-15.5z" fill="#222c44"/>` + taper(0, 31, 18, 412, 446, white) + tube(0, 18, 446, 464, steel) + taper(0, 18, 4, 464, 480, white) + tube(0, 4, 480, 518, dark),
+  starship: () => flame(0, 40, 160) + tube(0, 42, 0, 334, steel) + `<path d="M-21-322h42v-12h-42z" fill="#222c44"/><path d="M-21-292h-15v-20h15zM21-292h15v-20H21z" fill="#64708a"/>` + tube(0, 42, 334, 500, steel) + nose(0, 42, 500, 72, steel) + `<path d="M0-334H21V-500Q21-547 0-572Z" fill="#222c44"/><path d="M-21-342h-16v46l16 26zM21-342h16v46L21-270z" transform="translate(0 -46)" fill="#3a4560"/><path d="M-21-486h-11l4 34 7 8zM21-486h11l-4 34-7 8z" fill="#3a4560"/>`
+};
+const puff = (l, c) => `<g fill="${c}">${l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+const trail = (x, y, w) => `<path d="M${x - w / 2} ${y}Q${x - w * .8} ${(y + 860) / 2} ${x - w * 1.5} 860H${x + w * 1.5}Q${x + w * .8} ${(y + 860) / 2} ${x + w / 2} ${y}Z" fill="url(#trail14)"/>`;
+const line = [['electron', 52, 560, 6], ['falcon9', 134, 610, 15], ['heavy', 244, 575, 44], ['sls', 388, 632, 64], ['saturn', 546, 600, 46], ['starship', 702, 640, 42]];
+artHome.rocket = `<svg viewBox="0 0 800 860" role="img" aria-label="Six rockets climbing together, drawn to the same scale: Electron, Falcon 9, Falcon Heavy, SLS, Saturn V and Starship"><defs>${lin('rw', '#ffffff', '#a9b7d1', 0)}${lin('rd', '#4a5776', '#1a2338', 0)}${lin('ro', '#f58443', '#b9481b', 0)}${lin('rs', '#e3e8f0', '#7c89a3', 0)}${lin('fire14', '#fff3c4', '#ee6a2c')}<linearGradient id="trail14" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd9b0" stop-opacity=".9"/><stop offset="1" stop-color="#dfe8f5"/></linearGradient></defs>
+  ${line.map(([, x, y, w]) => trail(x, y + 8, w)).join('')}
+  ${puff([[20, 800, 56], [110, 792, 70], [210, 806, 74], [320, 796, 76], [440, 800, 74], [550, 790, 78], [660, 800, 74], [770, 802, 62]], '#8fabd3')}
+  ${line.map(([id, x, y]) => `<g transform="translate(${x} ${y})">${craftList[id]()}</g>`).join('')}
+  ${puff([[50, 862, 66], [160, 872, 76], [270, 866, 70], [380, 876, 78], [500, 866, 72], [620, 876, 78], [740, 866, 68]], '#dfe8f5')}</svg>`;
+
+// Telescopes: Webb and Hubble overhead, and four from the ground on a small world of their own.
+const gold = ['#f4c55c', '#eab243', '#f9d57e', '#dfa035'];
+const webbScope = `<g transform="translate(560 216)"><path d="M-226 178L-58 116 236 148 76 238Z" fill="#47518a"/><path d="M-226 168L-58 106 236 138 76 228Z" fill="url(#t2)"/><path d="M-226 158L-58 96 236 128 76 218Z" fill="url(#t1)"/><path d="M-58 96L76 218M-142 127L156 173" stroke="#fff" opacity=".35"/><path d="M-16 100l-8 44 50 6-8-46z" fill="#2c3563"/><g transform="rotate(7)"><polygon points="${hexPt(0, 0, 133)}" fill="#18224a"/>${webb(0, 0, 28.6, i => gold[i * 7 % 4])}<path d="M-92-57L58-78M14 118L58-78M92 57L58-78" stroke="#c4cce6" stroke-width="3.5"/><circle cx="58" cy="-78" r="15" fill="#18224a"/><circle cx="58" cy="-78" r="11" fill="#f9d57e"/></g></g>`;
+const hubble = `<g transform="translate(176 176) rotate(-24)"><path d="M-58-30h44v-74h-44zM-58 30h44v74h-44z" fill="#3f70e6"/><path d="M-36-104v74M-36 30v74M-58-80h44M-58-55h44M-58 55h44M-58 80h44" stroke="#a9c4ff" stroke-width="1.5"/><path d="M-96-34H-6v68h-90z" fill="url(#t3)"/><path d="M-6-27H104v54H-6z" fill="url(#t3)"/><path d="M-96-34h12v68h-12zM-10-34h7v68h-7zM44-27h5v54h-5z" fill="#6c789a"/><ellipse cx="104" rx="10" ry="27" fill="#18224a"/><path d="M104-27l34-26 8 12-34 34z" fill="#c4cce6"/></g>`;
+const dome = (x, y, r, turn) => `<g transform="translate(${x} ${y})"><path d="M${-r} 0V${-r * .5}A${r} ${r} 0 0 1 ${r} ${-r * .5}V0Z" fill="url(#t4)"/><path d="M${-r * .14} ${-r * 1.49}Q${turn * r * .5} ${-r * 1.2} ${turn * r * .5} ${-r * .55}h${r * .3}Q${turn * r * .5 + r * .3} ${-r * 1.24} ${r * .16} ${-r * 1.49}Z" fill="#18224a"/><path d="M${-r * 1.05} ${-r * .55}H${r * 1.05}v${r * .12}H${-r * 1.05}Z" fill="#7d88ab"/></g>`;
+artHome.tele = `<svg viewBox="0 0 800 700" role="img" aria-label="Hubble and Webb in space above a small world with two domes, a giant observatory and a backyard telescope"><defs>${lin('t1', '#dfe4f2', '#8b93b8', 0)}${lin('t2', '#b9c0dd', '#5d6796', 0)}${lin('t3', '#eef1f8', '#8b95b5')}${lin('t4', '#f4f6fb', '#97a2c2', 0)}${lin('t5', '#3b8a66', '#143a3a')}<clipPath id="tw"><path d="M70 650Q130 552 400 540 670 552 730 650 640 700 400 700 160 700 70 650Z"/></clipPath></defs>
+  ${hubble}${webbScope}
+  ${dome(228, 584, 36, .1)}${dome(312, 562, 36, .1)}
+  <g transform="translate(476 566) scale(1.25)"><path d="M-62 0V-34A62 58 0 0 1 62-34V0Z" fill="url(#t4)"/><path d="M-22-86A62 58 0 0 1 22-86V-20H-22Z" fill="#18224a"/><g transform="translate(0 -44) scale(.92)">${webb(0, 0, 5.4, i => gold[i * 7 % 4], .9)}</g><path d="M-65-30H-22v7h-43zM22-30h43v7H22z" fill="#7d88ab"/></g>
+  <path d="M70 650Q130 552 400 540 670 552 730 650 640 700 400 700 160 700 70 650Z" fill="url(#t5)"/><g clip-path="url(#tw)"><path d="M400 720Q560 640 740 640V720Z" fill="#0f2d33" opacity=".55"/><path d="M90 660q120-60 250-44" stroke="#5fae86" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/></g>
+  <g transform="translate(624 592)"><path d="M0-34L-18 10M0-34L18 14M0-34L2 14" stroke="#c4cce6" stroke-width="4" stroke-linecap="round"/><g transform="translate(0 -38) rotate(-38)"><path d="M-30-9H38V9h-68z" fill="#ee7a3c"/><path d="M-30 1H38V9h-68z" fill="#b9481b"/><path d="M38-11h7v22h-7zM-34-7h5V7h-5z" fill="#18224a"/></g></g>
+  ${pine(150, 632, 46, '#2f7a5a')}${pine(178, 616, 34, '#3b8a66')}${pine(672, 628, 44, '#1f5a48')}</svg>`;
+}
