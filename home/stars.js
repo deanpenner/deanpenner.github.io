@@ -81,6 +81,7 @@ function softStars(cv, amount, galaxy) {
   let gone = true;
   function sizeGalaxy() {
     const h = home.getBoundingClientRect(), s = galaxy.getBoundingClientRect(), k = s.width / 1000;
+    if (!h.width || !h.height) return; // the page is hidden, as in a preview
     gc.width = sheet.width = Math.round(h.width * D); gc.height = sheet.height = Math.round(h.height * D);
     const g = sheet.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0);
     for (const n of specks) { n.x = s.left - h.left + n.u * k; n.y = s.top - h.top + n.v * k; n.R = Math.max(.4, n.r * k * .74); g.fillStyle = n.color; g.globalAlpha = n.a; g.beginPath(); g.arc(n.x, n.y, n.R, 0, TAU); g.fill(); }
