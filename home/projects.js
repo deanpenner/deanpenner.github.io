@@ -1,5 +1,5 @@
 // The projects shown on the homepage. Edit names, descriptions and links here.
-// The plus button shows more (optional), how (three steps) and made.
+// The plus button shows more (optional), then made with how as its bullet points.
 const site = 'https://deanpenner.com/', hub = 'https://github.com/deanpenner/';
 const projects = [
   { id: 'film', name: 'Movie Dashboard', what: "Every movie I've rated in Letterboxd, displayed in Arrival-inspired infographics", made: 'Carefully curated details', live: true, web: 'Film-Tracker/', repo: 'Film-Tracker', alt: 'Ink-style circular logogram from the Movie Dashboard', how: ['Letterboxd ratings and reviews', 'Custom data pipelines', 'Logogram, charts and patterns'] },
@@ -12,4 +12,4 @@ const projects = [
 ];
 const by = id => projects.find(p => p.id === id);
 const go = p => `<div class="go"><a href="${site + p.web}">Open<span class="sr"> ${p.name}</span></a><a href="${hub + p.repo}" target="_blank" rel="noopener">GitHub</a><button type="button" class="plus" aria-expanded="false" aria-controls="more-${p.id}" aria-label="More about ${p.name}"></button></div>
-<div class="more" id="more-${p.id}"><div>${p.more ? `<p>${p.more}</p>` : ''}<ol>${p.how.map(h => `<li>${h}</li>`).join('')}</ol><p class="made">${p.made}</p></div></div>`;
+<div class="more" id="more-${p.id}"><div>${p.more ? `<p>${p.more}</p>` : ''}<p class="made">${p.made}</p><ul>${p.how.map(h => `<li>${h}</li>`).join('')}</ul></div></div>`;
