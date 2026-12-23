@@ -147,7 +147,7 @@ const LY = 9.461e12, legs = [['hole', 26700 * LY], ['bobmap', 10.5 * LY], ['dart
 document.querySelector('main').innerHTML =
   `<section id="start">${artHome.galaxy.replace(/<g fill="#fff">.*?<\/g>/, '')}<h1 data-quiet>Dean Penner</h1><p data-quiet>A small repository of projects grown from my curiosity. Most of them playable right here in your browser.</p></section>` +
   legs.map(([id], i) => { const p = by(id), land = i > 5;
-    return `<section id="${id}" class="leg${land ? ' land' : ''}"><div class="art" data-quiet>${artHome[id]}</div><div class="txt" data-quiet><h2>${p.name}</h2><div><p>${p.what}${p.live ? '' : ' In development.'}</p>${go(p)}</div></div></section>`; }).join('');
+    return `<section id="${id}" class="leg${land ? ' land' : ''}"><div class="art" data-quiet>${artHome[id]}</div><div class="txt" data-quiet><h2>${p.name}</h2><div><p>${p.what}${p.live ? '' : ` ${p.status || 'In development'}.`}</p>${go(p)}</div></div></section>`; }).join('');
 // Links to the old homepage used #bob for Bob Map. The page is drawn by script, so jump once it exists.
 const hash = location.hash.slice(1), spot = hash && document.getElementById(hash === 'bob' ? 'bobmap' : hash);
 if (spot) spot.scrollIntoView({ behavior: 'instant' });

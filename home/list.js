@@ -4,7 +4,7 @@ function listView({ current, changed }) {
   const box = document.createElement('div'), root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)');
   box.id = 'list';
   box.innerHTML = `<div class="rows" data-quiet><div class="cols heads" aria-hidden="true"><span>Project</span><span>What it is</span><span>Depth</span><span>Status</span></div>` +
-    projects.map(p => `<div class="item" data-id="${p.id}"><h2><button type="button" class="row cols" aria-expanded="false" aria-controls="open-${p.id}"><span class="nm">${p.name}</span><span class="ab">${p.what}</span><span class="dp">${p.made}</span><span class="st${p.live ? '' : ' dev'}">${p.live ? 'Live' : 'In development'}</span><span class="pm" aria-hidden="true"></span></button></h2>
+    projects.map(p => `<div class="item" data-id="${p.id}"><h2><button type="button" class="row cols" aria-expanded="false" aria-controls="open-${p.id}"><span class="nm">${p.name}</span><span class="ab">${p.what}</span><span class="dp">${p.made}</span><span class="st${p.live ? '' : ' dev'}">${p.live ? 'Live' : p.status || 'In development'}</span><span class="pm" aria-hidden="true"></span></button></h2>
 <div class="more" id="open-${p.id}"><div><div class="cols pc"><ul>${p.how.map(h => `<li>${h}</li>`).join('')}</ul>${p.more ? `<p>${p.more}</p>` : ''}${links(p)}<div class="pic"></div></div></div></div></div>`).join('') + '</div>' + treeline();
   document.querySelector('main').append(box);
   const item = id => box.querySelector(`[data-id="${id}"]`), button = document.getElementById('view');
