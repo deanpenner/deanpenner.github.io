@@ -29,7 +29,9 @@ body{background:#070b1a;color:#fff;font:400 19px/1.5 Jost,Futura,'Century Gothic
 h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.03}
 h1{font-size:clamp(56px,10vw,136px)}
 h2{font-size:clamp(40px,5vw,68px)}
-.top{position:absolute;z-index:3;top:0;left:0;padding:26px clamp(20px,5vw,72px);font-size:22px;text-decoration:none}
+.top{position:absolute;z-index:3;top:0;left:0;padding:26px clamp(20px,5vw,72px)}
+/* The same dp/ mark as every project page. */
+.dp-mark{font-family:"Geist",system-ui,sans-serif;font-weight:200;font-size:22px;letter-spacing:-0.01em;line-height:1;text-decoration:none;color:#fff;white-space:nowrap}.dp-mark .dp-s{color:#f4c55c}.dp-mark .dp-n{color:#b9c4dc}
 #gauge{position:fixed;z-index:5;right:clamp(16px,3vw,40px);top:18px;text-align:right;line-height:1.15;background:#070b1ae6;padding:9px 14px;font-variant-numeric:tabular-nums}
 #gauge b{display:block;font-weight:400;font-size:21px}
 #gauge span{font-size:14px;color:#cfd8ea}
@@ -81,9 +83,10 @@ footer{background:#0e2c20;padding:20px clamp(20px,5vw,72px) 36px;font-size:16px;
 @media(max-width:760px){body{font-size:18px}.leg,.leg:nth-of-type(odd){grid-template-columns:minmax(0,1fr);min-height:0;padding-block:44px}.leg:nth-of-type(odd) .art{order:0}.land.leg{padding-block:0}
 .land .txt{grid-template-columns:minmax(0,1fr);padding-bottom:52px}#start{min-height:640px;justify-content:flex-end;padding-bottom:70px}#start .galaxy{width:150%;right:-40%;top:7%}#gauge{top:12px;padding:7px 11px}#gauge b{font-size:17px}#rocket{min-height:0;gap:56px}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&display=swap" rel="stylesheet">
 </head>
 <body>
-<a class="top" href="/">dp/home</a>
+<a class="top dp-mark" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="dp-s">/</span><span class="dp-n">home</span></a>
 <div id="gauge" aria-hidden="true"><b></b><span>from home</span></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main></main>
