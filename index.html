@@ -48,6 +48,22 @@ section{position:relative;padding-inline:clamp(20px,5vw,72px)}
 .txt p{margin:16px 0 24px;color:#e8edf8}
 .go a{border-radius:99px;border:1px solid #ffffff8c}
 .go a:first-child{background:#fff;color:#10204a;border-color:#fff}
+/* Plus button, and the panel it opens. The steps are joined like stars. */
+.plus{position:relative;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff8c}
+.plus:hover{background:#ffffff24}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px -8px;background:#fff;transition:transform .3s}
+.plus::after{transform:rotate(90deg)}
+.plus[aria-expanded=true]::after{transform:none}
+.txt{transition:padding .35s ease}
+.more{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s}
+.more.open{grid-template-rows:1fr;visibility:visible}
+.more>div{overflow:hidden}
+.txt .more p{margin:22px 0 0;font-size:18px}
+.more ol{list-style:none;margin:0;padding:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px}
+.more li{position:relative;padding:20px 12px 0 0;font-size:16px;line-height:1.3}
+.more li::before{content:"";position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#f4c55c}
+.more li:not(:last-child)::after{content:"";position:absolute;left:16px;right:7px;top:4px;height:1px;background:#ffffff80}
+.txt .more .made{font-size:16px;color:#cfd8ea;margin-top:18px}
 #bobmap{background:linear-gradient(#070b1a,#0a1128)}
 #dart{background:linear-gradient(#0a1128,#0e1a3b)}
 #tele{background:linear-gradient(#0e1a3b,#132550)}
@@ -104,6 +120,15 @@ function read() {
 // How full the sky is at each stop, from the galaxy down to the cabin.
 const full = [1, .8, .58, .42, .27, .05, 0, 0], joined = [1, .5, .26, .16, .07, 0, 0, 0];
 const at = l => { const i = Math.floor(trip), j = Math.min(i + 1, l.length - 1); return l[i] + (l[j] - l[i]) * (trip - i); };
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('.plus'); if (!b) return;
+  const more = document.getElementById(b.getAttribute('aria-controls')), txt = b.closest('.txt'), open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', open); more.classList.toggle('open', open);
+  // Where the words are centred beside a picture, space above them keeps the button still under the pointer.
+  const above = txt.offsetTop - parseFloat(getComputedStyle(txt.parentNode).paddingTop);
+  txt.style.paddingTop = open && innerWidth > 760 && !txt.closest('.land') ? Math.max(0, Math.min(more.firstElementChild.scrollHeight, above)) + 'px' : '';
+});
+document.querySelector('main').addEventListener('transitionend', read);
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
 softStars(document.getElementById('sky'), () => ({ stars: at(full), lines: at(joined) }));
 }
