@@ -128,7 +128,7 @@ footer{background:#0e2c20;padding:20px clamp(20px,5vw,72px) 36px;font-size:16px;
 /* A quiet note about the cursor, only where the black hole cursor exists: with a mouse, and with motion allowed. */
 .why{display:none}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-.why{display:block;position:relative;z-index:2;width:fit-content;max-width:30em;margin-top:26px;font-size:16px;line-height:1.45;color:#b9c4dc;pointer-events:none}
+.why{display:block;position:relative;z-index:2;width:fit-content;max-width:34em;margin-top:26px;font-size:16px;line-height:1.45;color:#b9c4dc;pointer-events:none}
 .why>*{pointer-events:auto}
 .why button{padding:4px 0;text-decoration:underline dotted #b9c4dc99;text-underline-offset:5px}
 .why button:hover,.why.open button{color:#fff}
@@ -160,7 +160,7 @@ footer{background:#0e2c20;padding:20px clamp(20px,5vw,72px) 36px;font-size:16px;
 const LY = 9.461e12, legs = [['hole', 26700 * LY], ['bobmap', 10.5 * LY], ['dart', 1.1e7], ['tele', 1.5e6], ['orbit', 384000], ['rocket', 200], ['film', 2], ['pages', 0]];
 document.querySelector('main').innerHTML =
   `<section id="start">${artHome.galaxy.replace(/<g fill="#fff">.*?<\/g>/, '')}<h1 data-quiet>Dean Penner</h1><p data-quiet>A small repository of projects grown from my curiosity. Most of them playable right here in your browser.</p>
-  <div class="why" data-quiet><button type="button" aria-expanded="false" aria-controls="why">Why is the mouse a black hole?</button><div id="why">Its gravity bends the starlight behind it, the way a real one would. It comes from my <a href="${site}Black-Hole-Visualizer/">Black Hole Visualizer</a>.</div></div></section>` +
+  <div class="why" data-quiet><button type="button" aria-expanded="false" aria-controls="why">What's up with my mouse?</button><div id="why">It's a black hole. Its gravity bends the starlight behind it, the way a real one would. It comes from my <a href="${site}Black-Hole-Visualizer/">Black Hole Visualizer</a>.</div></div></section>` +
   legs.map(([id], i) => { const p = by(id), land = i > 5;
     return `<section id="${id}" class="leg${land ? ' land' : ''}"><div class="art" data-quiet>${artHome[id]}</div><div class="txt" data-quiet><h2>${p.name}</h2><div><p>${p.what}${p.live ? '' : ` ${p.status || 'In development'}.`}</p>${go(p)}</div></div></section>`; }).join('');
 // Links to the old homepage used #bob for Bob Map. The page is drawn by script, so jump once it exists.
