@@ -13,7 +13,7 @@ const projects = [
   { id: 'hole', name: 'Black Hole Visualizer', what: 'Fly around a black hole and watch it bend the stars behind it.', more: "Choose from four holes, from 10 times the mass of the Sun to 6.5 billion. Launch things into orbit, or switch on a glowing disk.", made: 'Vibe coded, uses real physics', live: false, status: 'Refining', web: 'Black-Hole-Visualizer/', repo: 'Black-Hole-Visualizer', alt: 'Black hole with a glowing disk and stretched stars', how: ['Light follows general relativity', 'Real stars from a star catalogue', 'Planets and stars at true size'] }
 ];
 const by = id => projects.find(p => p.id === id);
-const both = p => `<a href="${site + p.web}">Open<span class="sr"> ${p.name}</span></a><a href="${hub + p.repo}" target="_blank" rel="noopener">GitHub<span class="sr"> for ${p.name}</span></a>`;
+const both = p => `<a href="${site + p.web}" target="_blank" rel="noopener">Open<span class="sr"> ${p.name}</span></a><a href="${hub + p.repo}" target="_blank" rel="noopener">GitHub<span class="sr"> for ${p.name}</span></a>`;
 const links = p => `<div class="go">${both(p)}</div>`;
 const go = p => `<div class="go">${both(p)}<button type="button" class="plus" aria-expanded="false" aria-controls="more-${p.id}" aria-label="More about ${p.name}"></button></div>
 <div class="more" id="more-${p.id}"><div>${p.more ? `<p>${p.more}</p>` : ''}<p class="made">${p.made}</p><ul>${p.how.map(h => `<li>${h}</li>`).join('')}</ul></div></div>`;
