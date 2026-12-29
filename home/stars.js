@@ -1,14 +1,39 @@
 // A star field for The way home, with a small black hole for a cursor.
 // amount(): { stars, lines } from 0 to 1 for the current scroll position. Things marked data-quiet keep the sky behind them dim.
 // galaxy: the galaxy's <svg>. Its dots move to a canvas beside it so that the hole can bend them too.
+// Without a mouse, as on phones, the hole drifts slowly by itself, behind the words. A finger that starts on it can drag it; any other touch scrolls and taps as usual.
 // Returns set({ mode, everywhere, linked }): linked: false leaves out the constellations (stars, lines and gold streaks); everywhere fills the whole sky with faint stars, not just the part near the hole. mode is 'hole' or 'pull' (the old effect, where the mouse drags stars).
 function softStars(cv, amount, galaxy) {
-  const c = cv.getContext('2d'), root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)');
+  const c = cv.getContext('2d'), root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)'), pointed = matchMedia('(hover:hover) and (pointer:fine)');
   const LINK = 128, REACH = 210, TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), clamp = v => Math.max(0, Math.min(1, v));
   let W = 0, H = 0, D = 1, all = [], last = 0, mouse = null, glow = 0, quiet = [], scrollWas = 0, frame = 0, streaks = [], flares = [], next = 1500;
   let mode = 'hole', everywhere = true, linked = false, snug = 1, snugTo = 1;
   // The lens for this frame: centre, Einstein radius squared, how far it reaches, and the shadow's radius.
   const lens = { on: false, x: 0, y: 0, e2: 0, reach: 0, dark: 0 };
+
+  // ---- Drifting ----
+  // Two slow swings of different lengths, so the path takes a long while to repeat. calm drops while the page scrolls.
+  let drifted = 0, calm = 1, scrolled = -1e4, held = null, away = { x: 0, y: 0 };
+  const drifting = () => !pointed.matches && !still.matches;
+  const path = () => ({ x: W * (.5 - .36 * Math.cos(drifted / 13)), y: innerHeight * (.4 - .27 * Math.cos(drifted / 17 + .5)) });
+
+  // Let go somewhere else, it floats on from there and only slowly finds its way back to the path.
+  function wander(dt) {
+    if (held) return { x: held.x, y: held.y };
+    drifted += dt; const p = path(), k = Math.exp(-dt / 40); away.x *= k; away.y *= k;
+    return { x: Math.max(20, Math.min(W - 20, p.x + away.x)), y: Math.max(20, Math.min(innerHeight - 20, p.y + away.y)) };
+  }
+  // Stopping the touch as it starts is what keeps the page still, so this only does it on the hole, and never on a link or button.
+  function grab(e) {
+    const t = e.changedTouches[0], at = draw.at;
+    if (held || !drifting() || !at || glow < .5 || e.touches.length > 1 || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 38 || e.target.closest?.('a,button')) return;
+    e.preventDefault(); held = { id: t.identifier, dx: at.x - t.clientX, dy: at.y - t.clientY, x: at.x, y: at.y };
+  }
+  function drag(e) { for (const t of e.changedTouches) if (held?.id === t.identifier) { held.x = Math.max(20, Math.min(W - 20, t.clientX + held.dx)); held.y = Math.max(20, Math.min(innerHeight - 20, t.clientY + held.dy)); } }
+  function drop(e) { for (const t of e.changedTouches) if (held?.id === t.identifier) { const p = path(); away = { x: held.x - p.x, y: held.y - p.y }; held = null; } }
+  addEventListener('touchstart', grab, { passive: false });
+  addEventListener('touchmove', drag, { passive: true });
+  for (const n of ['touchend', 'touchcancel']) addEventListener(n, drop, { passive: true });
 
   // ---- Bending light ----
   // A point source at distance b from the hole appears at (b + sqrt(b² + 4E²)) / 2, with a second, fainter image on the far side.
@@ -66,7 +91,7 @@ function softStars(cv, amount, galaxy) {
     g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, a, 0, TAU); g.fill();
     g.strokeStyle = '#eef4ff'; g.lineWidth = 1.3; g.beginPath(); g.arc(0, 0, a, 0, TAU); g.stroke();
   }
-  function placeHole() { const m = mouse || draw.at; if (m) hole.style.transform = `translate(${m.x}px,${m.y}px) scale(${(snug * glow).toFixed(3)})`; hole.style.opacity = mode === 'pull' ? 0 : clamp(glow * 1.4); }
+  function placeHole() { hole.style.zIndex = drifting() ? 2 : 9; const m = mouse || draw.at; if (m) hole.style.transform = `translate(${m.x}px,${m.y}px) scale(${(snug * glow).toFixed(3)})`; hole.style.opacity = mode === 'pull' ? 0 : clamp(glow * 1.4); }
 
   // ---- The galaxy ----
   const home = galaxy.parentNode, gc = document.createElement('canvas'), gx = gc.getContext('2d'), sheet = document.createElement('canvas');
@@ -101,7 +126,7 @@ function softStars(cv, amount, galaxy) {
     gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalAlpha = 1; mend(); gone = !near;
     if (!near) return;
     gx.setTransform(D, 0, 0, D, 0, 0);
-    const at = { x: lens.x, y: lens.y }; lens.x -= h.left; lens.y -= h.top; patch = [lens.x, lens.y, lens.reach + 3];
+    const at = { x: lens.x, y: lens.y, e2: lens.e2, dark: lens.dark }; lens.e2 *= calm; lens.dark *= calm; lens.x -= h.left; lens.y -= h.top; patch = [lens.x, lens.y, lens.reach + 3];
     gx.globalCompositeOperation = 'destination-out'; gx.beginPath(); gx.arc(lens.x, lens.y, lens.reach, 0, TAU); gx.fill(); gx.globalCompositeOperation = 'source-over';
     gx.save(); gx.clip();
     for (const n of specks) if (Math.abs(n.x - lens.x) < lens.reach + 4 && Math.abs(n.y - lens.y) < lens.reach + 4) dot(gx, n.x, n.y, n.R, n.color, n.a);
@@ -112,7 +137,7 @@ function softStars(cv, amount, galaxy) {
   // Thousands of small stars behind the constellations, on a canvas of their own. Each grid square always holds the same one.
   // The whole sky is repainted only when the page moves. Otherwise just the patch around the hole is.
   const dust = document.createElement('canvas'), dc = dust.getContext('2d'), CELL = 23;
-  dust.setAttribute('aria-hidden', 'true'); dust.style.cssText = 'position:fixed;z-index:1;inset:0;width:100%;height:100%;pointer-events:none'; cv.before(dust);
+  dust.setAttribute('aria-hidden', 'true'); dust.style.cssText = 'position:fixed;z-index:1;left:0;top:0;width:100%;height:100lvh;pointer-events:none'; cv.before(dust);
   const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
   let dustKey = '', dustPatch = null;
   function drawDust(stars) {
@@ -141,7 +166,9 @@ function softStars(cv, amount, galaxy) {
 
   // ---- The sky ----
   function size() {
-    const w = innerWidth, h = innerHeight, want = Math.round(Math.max(26, Math.min(260, w * h / 7400))); D = Math.min(2, devicePixelRatio || 1);
+    const w = innerWidth, h = dust.clientHeight || innerHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (w === W && h === H && d === D) return; // a phone's address bar came or went
+    const want = Math.round(Math.max(26, Math.min(260, w * h / 7400))); D = d;
     if (Math.abs(all.length - want) > Math.max(5, want * .25)) all = Array.from({ length: want }, (_, i) => { const a = rand(0, 6.283), v = rand(3, 10); return { x: rand(0, w), y: rand(0, h), vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(.8, 2.2), a: rand(.45, .85), rank: (i + .5) / want, dx: 0, dy: 0 }; });
     W = w; H = h; cv.width = dust.width = Math.round(w * D); cv.height = dust.height = Math.round(h * D); dustKey = ''; c.setTransform(D, 0, 0, D, 0, 0);
     sizeGalaxy(); paintHole();
@@ -151,7 +178,15 @@ function softStars(cv, amount, galaxy) {
   function draw(dt) {
     const { stars, lines } = amount(), moved = scrollY - scrollWas; scrollWas = scrollY;
     const ease = 1 - Math.pow(.92, dt * 60), pull = mode === 'pull';
-    glow += ((mouse ? 1 : 0) - glow) * ease; snug += (snugTo - snug) * (1 - Math.pow(.82, dt * 60));
+    const adrift = drifting();
+    if (adrift) {
+      // Larger than the cursor, so a finger can find it. It fades out with the stars, on the way down to the ground.
+      mouse = wander(dt); snugTo = 1.4;
+      // The galaxy scrolls with the page and the hole doesn't, so its bending rests until the page does.
+      if (moved) scrolled = last;
+      calm += ((last - scrolled < 160 ? 0 : 1) - calm) * (1 - Math.pow(last - scrolled < 160 ? .7 : .94, dt * 60));
+    } else calm = 1;
+    glow += ((adrift ? clamp(stars * 4) : mouse ? 1 : 0) - glow) * ease; snug += (snugTo - snug) * (1 - Math.pow(.82, dt * 60));
     if (mouse) draw.at = mouse;
     const m = mouse || draw.at, E = 37 * snug * glow;
     Object.assign(lens, { on: !pull && !!m && E > .5, x: m?.x, y: m?.y, e2: E * E, reach: 205, dark: SHADOW * snug * glow });
@@ -197,12 +232,14 @@ function softStars(cv, amount, galaxy) {
     for (const { at: n, t } of flares) { const p = clamp((last - t) / 750), R = 5 + 7 * p, [x, y] = bend(n.x, n.y), g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(244,197,92,${(.7 * (1 - p) * n.k).toFixed(3)})`); g.addColorStop(1, 'rgba(244,197,92,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
   }
   function hop(a, from, hops, shown) { const to = a.best.map(j => shown[j]).filter(n => n && n !== from); if (to.length) streaks.push({ a, b: to[Math.random() * to.length | 0], t: last, hops }); }
-  function loop(t) { if (still.matches) return; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; draw(dt); requestAnimationFrame(loop); }
+  function loop(t) { if (still.matches) return;
+    if (drifting() && !held && scrollY === scrollWas && t - last < 28) { requestAnimationFrame(loop); return; } // a slow drift needs only half the frames
+    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; draw(dt); requestAnimationFrame(loop); }
   const letGo = () => { mouse = null; root.classList.remove('holed'); };
   addEventListener('resize', size);
   addEventListener('scroll', () => { if (still.matches) draw(0); }, { passive: true });
   for (const n of ['pointermove', 'pointerover']) addEventListener(n, e => {
-    if (still.matches) return;
+    if (still.matches || drifting()) return;
     mouse = { x: e.clientX, y: e.clientY };
     // Shrink over anything you read or press, so the hole never hides it.
     snugTo = e.target.closest?.('a,button,label,input') ? .42 : e.target.closest?.('h1,h2,p,li') ? .6 : 1;
@@ -212,6 +249,7 @@ function softStars(cv, amount, galaxy) {
   root.addEventListener('pointerleave', letGo);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerType !== 'mouse') mouse = null; });
   still.addEventListener('change', () => { letGo(); glow = 0; lens.on = false; still.matches ? draw(0) : requestAnimationFrame(loop); });
+  pointed.addEventListener('change', () => { letGo(); draw.at = held = null; snugTo = 1; });
   scrollWas = scrollY; size(); if (!still.matches) requestAnimationFrame(loop);
   return o => { mode = o.mode; everywhere = o.everywhere; linked = o.linked; if (mode === 'pull') root.classList.remove('holed'); paintHole(); placeHole(); };
 }
